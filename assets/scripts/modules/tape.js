@@ -65,7 +65,6 @@ export class Tape {
           });
         }
 
-        // УБИРАЕМ ОГРАНИЧЕНИЕ - всегда возвращаем hasMore: true
         resolve({posts, hasMore: true});
       }, 1500);
     });
@@ -90,6 +89,43 @@ export class Tape {
     `;
 
     return postEl;
+  }
+
+
+  showElement(element) {
+    if (element) {
+      element.classList.add(this.stateClasses.isVisible);
+    }
+  }
+
+  hideElement(element) {
+    if (element) {
+      element.classList.remove(this.stateClasses.isVisible);
+    }
+  }
+
+  hideLoadingIndicators() {
+    this.hideElement(this.initialLoaderElement);
+    this.hideElement(this.tapeLoaderElement);
+  }
+
+  setupInfiniteScroll() {
+    this.sentinel = document.createElement('div');
+    this.sentinel.id = 'scroll-sentinel';
+    this.sentinel.style.height = '20px';
+    this.tapeContentElement.appendChild(this.sentinel);
+
+    this.scrollObserver = new IntersectionObserver((entries) => {
+      if (entries[0].isIntersecting && this.hasMore && !this.isLoading) {
+        console.log('Sentinel виден, загружаем посты...');
+        this.loadPosts();
+      }
+    }, {
+      rootMargin: '200px',
+      threshold: 0.1
+    });
+
+    this.scrollObserver.observe(this.sentinel);
   }
 
   async loadPosts() {
@@ -129,42 +165,6 @@ export class Tape {
         this.scrollObserver.observe(this.sentinel);
       }
     }
-  }
-
-  showElement(element) {
-    if (element) {
-      element.classList.add(this.stateClasses.isVisible);
-    }
-  }
-
-  hideElement(element) {
-    if (element) {
-      element.classList.remove(this.stateClasses.isVisible);
-    }
-  }
-
-  hideLoadingIndicators() {
-    this.hideElement(this.initialLoaderElement);
-    this.hideElement(this.tapeLoaderElement);
-  }
-
-  setupInfiniteScroll() {
-    this.sentinel = document.createElement('div');
-    this.sentinel.id = 'scroll-sentinel';
-    this.sentinel.style.height = '20px';
-    this.tapeContentElement.appendChild(this.sentinel);
-
-    this.scrollObserver = new IntersectionObserver((entries) => {
-      if (entries[0].isIntersecting && this.hasMore && !this.isLoading) {
-        console.log('Sentinel виден, загружаем посты...');
-        this.loadPosts();
-      }
-    }, {
-      rootMargin: '200px',
-      threshold: 0.1
-    });
-
-    this.scrollObserver.observe(this.sentinel);
   }
 
   bindEvents() {
